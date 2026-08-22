@@ -350,7 +350,6 @@
             transition: background 1s ease, border-color 1s ease;
         }
 
-        /* NYTT: Kolumnen förlitar sig nu på ett inre textelement för storlek och radbrytning */
         .ev-title-col {
             width: 75%; 
             background: var(--glass); 
@@ -363,7 +362,6 @@
             transition: background 1s ease;
         }
         
-        /* NYTT: Det inre textelementet som tillåter radbyte (max 2) och dynamisk storlek */
         .ev-title-text {
             width: 100%;
             display: -webkit-box;
@@ -394,7 +392,6 @@
             to { opacity: 1; transform: translateY(0); }
         }
 
-        /* Nutid (3 boxar) */
         .weather-row { 
             display: flex; 
             gap: 15px; 
@@ -423,7 +420,6 @@
         .weather-temp { font-size: 3.8rem; font-weight: 900; margin-top: 5px; }
         .weather-hour { font-size: 1.4rem; opacity: 0.6; font-weight: 900; text-transform: uppercase; }
 
-        /* Veckoprognos (7 dagar) */
         .forecast-row {
             display: flex;
             gap: 10px;
@@ -476,7 +472,6 @@
         .forecast-max { font-size: 2.2rem; font-weight: 900; }
         .forecast-min { font-size: 1.4rem; font-weight: 500; opacity: 0.4; }
 
-        /* Den gemensamma textrutan */
         #weather-summary {
             background: rgba(255, 255, 255, 0.03);
             border: 1px solid var(--border);
@@ -518,7 +513,6 @@
         
         #news-text { font-size: 1.8rem; opacity: 0.8; line-height: 1.4; font-weight: 300; transition: opacity 0.5s; }
 
-        /* --- SKAK-ANIMATION FÖR NÄSTA HÄNDELSE --- */
         @keyframes tilt-shaking {
             0%, 92% { transform: rotate(0deg); }
             94% { transform: rotate(4deg); }
@@ -532,7 +526,6 @@
             transform-origin: center bottom;
         }
         
-        /* --- DAGLÄGE (APPLE-STIL) --- */
         body.day-mode { background-color: #f5f5f7; color: #1d1d1f; }
         body.day-mode .info-panel { background: linear-gradient(135deg, #ffffff 0%, #f2f2f7 100%); border-right: 1px solid rgba(0,0,0,0.1); }
         body.day-mode .countdown-bar, body.day-mode .news-bar { background: #ffffff; border-top: 1px solid rgba(0,0,0,0.1); }
@@ -551,7 +544,6 @@
         body.day-mode .weather-box, body.day-mode #weather-summary, body.day-mode .forecast-day { background: #f5f5f7; border: 1px solid rgba(0,0,0,0.05); color: #1d1d1f; }
         body.day-mode .section-label { color: #86868b; }
         
-        /* Mjukare svart i dagläge för rubrik och datum */
         body.day-mode #greeting, body.day-mode #date-sub { color: #3b3b3b; }
         body.day-mode #clock { color: #1d1d1f; }
         body.day-mode .wiggle-mark { color: #3b3b3b; }
@@ -642,7 +634,7 @@
                     </div>
                     <div style="text-align: center;">
                         <div id="count-summer" style="font-size: 5.5rem; font-weight: 900; color: var(--summer);">--</div>
-                        <div style="font-size: 1.35rem; letter-spacing: 3px; opacity: 0.4; font-weight: 900; line-height: 1.1;">JUL-<br>LOV</div>
+                        <div style="font-size: 1.35rem; letter-spacing: 3px; opacity: 0.4; font-weight: 900; line-height: 1.1;">JUL-<br>LOV 🎅</div>
                     </div>
                     <div style="text-align: center;">
                         <div id="count-bday" style="font-size: 5.5rem; font-weight: 900; color: var(--bday-color);">--</div>
@@ -691,7 +683,6 @@
         "07-29": "Gabbe"
     };
 
-    // --- NYA KOMPLETTA FN-LISTAN (Max 1 per dag) ---
     const unDays = {
         "01-27": "Dagen till minne av Förintelsens offer",
         "02-04": "Världscancerdagen",
@@ -787,7 +778,7 @@
     };
 
     const majorHolidays = [
-      { date: '2026-10-31', label: 'ALLA<br>HELGONS' },
+        { date: '2026-10-31', label: 'ALLA<br>HELGONS' },
         { date: '2026-12-24', label: 'JULAFTON<br>🎅' },
         { date: '2027-02-08', label: 'RAMADAN<br>STARTAR' },
         { date: '2027-03-10', label: 'EID<br>AL-FITR' },
@@ -797,26 +788,25 @@
         { date: '2027-06-15', label: 'ASHURA<br>DAY' }
     ];
 
-    // De 18 språken för den snurrande hälsningen
     const greetingsTranslations = [
-        { m: "God morgon", d: "God dag", e: "God kväll", n: "God natt" }, // Svenska
-        { m: "Good morning", d: "Good afternoon", e: "Good evening", n: "Good night" }, // Engelska
-        { m: "Guten Morgen", d: "Guten Tag", e: "Guten Abend", n: "Gute Nacht" }, // Tyska
-        { m: "Buenos días", d: "Buenas tardes", e: "Buenas noches", n: "Buenas noches" }, // Spanska
-        { m: "Bonjour", d: "Bonjour", e: "Bonsoir", n: "Bonne nuit" }, // Franska
-        { m: "Buongiorno", d: "Buon pomeriggio", e: "Buonasera", n: "Buonanotte" }, // Italienska
-        { m: "Bom dia", d: "Boa tarde", e: "Boa noite", n: "Boa noite" }, // Portugisiska
-        { m: "Goedemorgen", d: "Goedemiddag", e: "Goedenavond", n: "Goedenacht" }, // Nederländska
-        { m: "Godmorgen", d: "Goddag", e: "Godaften", n: "Godnat" }, // Danska
-        { m: "God morgen", d: "God dag", e: "God kveld", n: "God natt" }, // Norska
-        { m: "Hyvää huomenta", d: "Hyvää päivää", e: "Hyvää iltaa", n: "Hyvää yötä" }, // Finska
-        { m: "Dzień dobry", d: "Dzień dobry", e: "Dobry wieczór", n: "Dobranoc" }, // Polska
-        { m: "Günaydın", d: "İyi günler", e: "İyi akşamlar", n: "İyi geceler" }, // Turkiska
-        { m: "Доброе утро", d: "Добрый день", e: "Добрый вечер", n: "Спокойной ночи" }, // Ryska
-        { m: "Ohayou", d: "Konnichiwa", e: "Konbanwa", n: "Oyasumi" }, // Japanska
-        { m: "Sabah al-khayr", d: "Masa' al-khayr", e: "Masa' al-khayr", n: "Tisbah 'ala khayr" }, // Arabiska
-        { m: "Beyanî baş", d: "Roj baş", e: "Êvar baş", n: "Şev baş" }, // Kurdiska (Kurmanji)
-        { m: "Kalimera", d: "Kalispera", e: "Kalispera", n: "Kalinichta" } // Grekiska
+        { m: "God morgon", d: "God dag", e: "God kväll", n: "God natt" },
+        { m: "Good morning", d: "Good afternoon", e: "Good evening", n: "Good night" },
+        { m: "Guten Morgen", d: "Guten Tag", e: "Guten Abend", n: "Gute Nacht" },
+        { m: "Buenos días", d: "Buenas tardes", e: "Buenas noches", n: "Buenas noches" },
+        { m: "Bonjour", d: "Bonjour", e: "Bonsoir", n: "Bonne nuit" },
+        { m: "Buongiorno", d: "Buon pomeriggio", e: "Buonasera", n: "Buonanotte" },
+        { m: "Bom dia", d: "Boa tarde", e: "Boa noite", n: "Boa noite" },
+        { m: "Goedemorgen", d: "Goedemiddag", e: "Goedenavond", n: "Goedenacht" },
+        { m: "Godmorgen", d: "Goddag", e: "Godaften", n: "Godnat" },
+        { m: "God morgen", d: "God dag", e: "God kveld", n: "God natt" },
+        { m: "Hyvää huomenta", d: "Hyvää päivää", e: "Hyvää iltaa", n: "Hyvää yötä" },
+        { m: "Dzień dobry", d: "Dzień dobry", e: "Dobry wieczór", n: "Dobranoc" },
+        { m: "Günaydın", d: "İyi günler", e: "İyi akşamlar", n: "İyi geceler" },
+        { m: "Доброе утро", d: "Добрый день", e: "Добрый вечер", n: "Спокойной ночи" },
+        { m: "Ohayou", d: "Konnichiwa", e: "Konbanwa", n: "Oyasumi" },
+        { m: "Sabah al-khayr", d: "Masa' al-khayr", e: "Masa' al-khayr", n: "Tisbah 'ala khayr" },
+        { m: "Beyanî baş", d: "Roj baş", e: "Êvar baş", n: "Şev baş" },
+        { m: "Kalimera", d: "Kalispera", e: "Kalispera", n: "Kalinichta" }
     ];
     let currentLangIndex = 0;
     let currentRenderedGreeting = "";
@@ -967,7 +957,6 @@
 
         const showNightMode = (hour >= 23 || hour < 6) || isNightModeForced;
 
-        // VÄDER-TOGGLE-LOGIK
         const viewCurrent = document.getElementById('weather-view-current');
         const viewForecast = document.getElementById('weather-view-forecast');
         
@@ -1093,7 +1082,10 @@
                 document.getElementById('date-sub').innerText = fallbackText.charAt(0).toUpperCase() + fallbackText.slice(1); 
             } 
             
-            const easter = new Date('2027-03-22'), summer = new Date('2026-12-18'), worldcup = new Date('2028-06-09');
+            // --- UPPDATERADE DATUM ---
+            const easter = new Date('2027-03-22');   // Påsklov (v.13 år 2027)
+            const summer = new Date('2026-12-18');   // Jullov (18 december 2026)
+            const worldcup = new Date('2028-06-09'); // Herr-EM 2028
             
             const dEaster = Math.max(0, Math.ceil((easter - now) / 86400000));
             const dSummer = Math.max(0, Math.ceil((summer - now) / 86400000));
@@ -1134,7 +1126,6 @@
             document.getElementById('count-holiday').innerText = dHoliday;
             document.getElementById('label-holiday').innerHTML = nextHolLabel;
 
-            // --- HITTA VINNAREN OCH LÄGG PÅ SKAKNING ---
             const allCounts = [
                 { id: 'count-easter', val: dEaster },
                 { id: 'count-summer', val: dSummer },
@@ -1216,7 +1207,6 @@
                     document.getElementById('nm-calendar').innerText = `Nästa: ${dateString} ${nmTime} · ${e.summary}`;
                 }
 
-                // NYTT: Dynamisk textstorlek baserad på textens längd
                 let titleLen = e.summary ? e.summary.length : 0;
                 let fSize = "3rem";
                 if (titleLen > 40) fSize = "1.8rem";
@@ -1278,7 +1268,6 @@
 
             currentIconHtml = `<i data-lucide="${wIcon(currentCode)}"></i>`; 
             
-            // BYGGER UPP VY 1: NUTID --------------------------------------
             let listHtml = ''; 
             
             if (d.hourly.time[nowH]) {
@@ -1320,14 +1309,12 @@
             
             document.getElementById('weather-summary').innerHTML = summaryText; 
 
-            // BYGGER UPP VY 2: FRAMTID (7-DAGARS) --------------------------
             let forecastHtml = '';
             for(let i=0; i<7; i++) {
                 let date = new Date();
                 date.setDate(date.getDate() + i);
                 
                 let dayName = i === 0 ? "Idag" : date.toLocaleDateString('sv-SE', {weekday: 'short'});
-                // Ta bort punkt och gör första bokstaven stor
                 dayName = dayName.replace('.', '');
                 dayName = dayName.charAt(0).toUpperCase() + dayName.slice(1);
 
@@ -1351,7 +1338,6 @@
             }
             document.getElementById('forecast-list').innerHTML = forecastHtml;
 
-            // Rendera ikoner för båda vyerna och uppdatera overlay
             lucide.createIcons(); 
             updateWeatherOverlay(currentCode); 
             
