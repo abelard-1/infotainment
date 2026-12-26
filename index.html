@@ -375,6 +375,81 @@
         .ev-date { font-size: 1.8rem; font-weight: 900; text-transform: uppercase; opacity: 0.8; letter-spacing: 1px; } 
         .ev-time { font-size: 2rem; font-weight: 700; color: var(--accent); margin-top: 5px; }
 
+        /* --- UTOMHUS: LUFTKVALITET, UV, VIND & SOL --- */
+        .outdoor-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 15px;
+            margin-bottom: 10px;
+        }
+        .outdoor-card {
+            background: rgba(255, 255, 255, 0.03);
+            border: 1px solid var(--border);
+            border-radius: 25px;
+            padding: 22px 26px;
+            display: flex;
+            align-items: center;
+            gap: 20px;
+            transition: background 1s ease, border-color 1s ease;
+        }
+        .outdoor-icon-box {
+            width: 64px;
+            height: 64px;
+            border-radius: 18px;
+            background: rgba(94, 146, 243, 0.12);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+        }
+        .outdoor-icon-box svg, .outdoor-icon-box i {
+            width: 34px !important;
+            height: 34px !important;
+            color: var(--accent);
+        }
+        .outdoor-info {
+            display: flex;
+            flex-direction: column;
+            min-width: 0;
+        }
+        .outdoor-label {
+            font-size: 1rem;
+            font-weight: 900;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            opacity: 0.5;
+            margin-bottom: 4px;
+        }
+        .outdoor-val {
+            font-size: 2.3rem;
+            font-weight: 900;
+            line-height: 1.1;
+            white-space: nowrap;
+        }
+        .outdoor-sub {
+            font-size: 1.25rem;
+            font-weight: 500;
+            opacity: 0.7;
+            margin-top: 4px;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+        .compass-arrow {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            transition: transform 1s ease;
+        }
+        body.day-mode .outdoor-card {
+            background: #f5f5f7;
+            border: 1px solid rgba(0,0,0,0.05);
+            color: #1d1d1f;
+        }
+        body.day-mode .outdoor-icon-box {
+            background: rgba(94, 146, 243, 0.15);
+        }
+
         /* --- VÄDER-LAYOUTER --- */
         .weather-container {
             position: relative;
@@ -600,8 +675,41 @@
         </header>
 
         <section>
-            <div class="section-label">Kalender</div>
-            <div id="calendar-list"></div>
+            <div class="section-label">Utomhus · Luftkvalitet & UV</div>
+            <div id="outdoor-grid" class="outdoor-grid">
+                <div class="outdoor-card">
+                    <div class="outdoor-icon-box"><i data-lucide="wind"></i></div>
+                    <div class="outdoor-info">
+                        <div class="outdoor-label">Luftkvalitet</div>
+                        <div class="outdoor-val" id="out-aqi">--</div>
+                        <div class="outdoor-sub" id="out-aqi-sub">Laddar...</div>
+                    </div>
+                </div>
+                <div class="outdoor-card">
+                    <div class="outdoor-icon-box"><i data-lucide="sun"></i></div>
+                    <div class="outdoor-info">
+                        <div class="outdoor-label">UV-index</div>
+                        <div class="outdoor-val" id="out-uv">--</div>
+                        <div class="outdoor-sub" id="out-uv-sub">Laddar...</div>
+                    </div>
+                </div>
+                <div class="outdoor-card">
+                    <div class="outdoor-icon-box"><span id="wind-compass" class="compass-arrow"><i data-lucide="navigation-2"></i></span></div>
+                    <div class="outdoor-info">
+                        <div class="outdoor-label">Vind & Luftfuktighet</div>
+                        <div class="outdoor-val" id="out-wind">-- m/s</div>
+                        <div class="outdoor-sub" id="out-humidity">Laddar...</div>
+                    </div>
+                </div>
+                <div class="outdoor-card">
+                    <div class="outdoor-icon-box"><i data-lucide="sunrise"></i></div>
+                    <div class="outdoor-info">
+                        <div class="outdoor-label">Solen idag</div>
+                        <div class="outdoor-val" id="out-sun">--:-- / --:--</div>
+                        <div class="outdoor-sub" id="out-sun-sub">Uppgång / Nedgång</div>
+                    </div>
+                </div>
+            </div>
         </section>
 
         <section class="weather-container">
@@ -1181,51 +1289,82 @@
 
     async function updateCalendar() {
         try {
-            const res = await fetch(`https://www.googleapis.com/calendar/v3/calendars/${encodeURIComponent(CAL_ID)}/events?key=${API_KEY_CAL}&timeMin=${new Date().toISOString()}&singleEvents=true&orderBy=startTime&maxResults=2`);
-            const d = await res.json();
-            const todayStr = new Date().toDateString();
-            
-            if (!d.items || d.items.length === 0) {
-                document.getElementById('nm-calendar').innerText = "Inga kommande händelser";
+            const [aqRes, wRes] = await Promise.all([
+                fetch('https://air-quality-api.open-meteo.com/v1/air-quality?latitude=55.64&longitude=13.21&current=european_aqi,pm2_5,pm10,uv_index,birch_pollen,grass_pollen&timezone=auto'),
+                fetch('https://api.open-meteo.com/v1/forecast?latitude=55.64&longitude=13.21&current=relative_humidity_2m,wind_speed_10m,wind_direction_10m&daily=sunrise,sunset&wind_speed_unit=ms&timezone=auto')
+            ]);
+            const aq = await aqRes.json();
+            const w = await wRes.json();
+
+            // Luftkvalitet (European AQI)
+            const aqi = aq.current.european_aqi;
+            let aqiLabel = "God", aqiColor = "#4ade80";
+            if (aqi > 80) { aqiLabel = "Mycket dålig"; aqiColor = "#ef4444"; }
+            else if (aqi > 60) { aqiLabel = "Dålig"; aqiColor = "#f97316"; }
+            else if (aqi > 40) { aqiLabel = "Måttlig"; aqiColor = "#facc15"; }
+            else if (aqi > 20) { aqiLabel = "Helt okej"; aqiColor = "#a3e635"; }
+
+            const aqiEl = document.getElementById('out-aqi');
+            if (aqiEl) {
+                aqiEl.innerText = aqiLabel;
+                aqiEl.style.color = aqiColor;
+                const pm25 = aq.current.pm2_5 !== undefined ? aq.current.pm2_5.toFixed(1) : '--';
+                document.getElementById('out-aqi-sub').innerText = `AQI ${aqi} · PM2.5: ${pm25}`;
             }
 
-            document.getElementById('calendar-list').innerHTML = (d.items || []).map((e, index) => {
-                const start = new Date(e.start.dateTime || e.start.date);
-                const end = new Date(e.end.dateTime || e.end.date);
-                
-                let timeText = "Heldag";
-                if (e.start.dateTime) timeText = `kl. ${start.toLocaleTimeString('sv-SE', {hour:'2-digit', minute:'2-digit'})}`;
-                
-                let dayName = start.toLocaleDateString('sv-SE', {weekday: 'short'}); 
-                dayName = dayName.charAt(0).toUpperCase() + dayName.slice(1).replace('.', '');
-                let monthName = start.toLocaleDateString('sv-SE', {month: 'short'}).replace('.', '');
-                
-                let dateString = `${dayName} ${start.getDate()} ${monthName}`;
-                
-                if (index === 0) {
-                    let nmTime = timeText === "Heldag" ? "Heldag" : timeText;
-                    document.getElementById('nm-calendar').innerText = `Nästa: ${dateString} ${nmTime} · ${e.summary}`;
-                }
+            // UV-index & Pollen
+            const uv = aq.current.uv_index !== undefined ? aq.current.uv_index : 0;
+            let uvLabel = "Låg", uvColor = "#4ade80";
+            if (uv >= 8) { uvLabel = "Mycket hög"; uvColor = "#ef4444"; }
+            else if (uv >= 6) { uvLabel = "Hög"; uvColor = "#f97316"; }
+            else if (uv >= 3) { uvLabel = "Måttlig"; uvColor = "#facc15"; }
 
-                let titleLen = e.summary ? e.summary.length : 0;
-                let fSize = "3rem";
-                if (titleLen > 40) fSize = "1.8rem";
-                else if (titleLen > 25) fSize = "2.3rem";
-                else if (titleLen > 15) fSize = "2.7rem";
+            const birch = aq.current.birch_pollen || 0;
+            const grass = aq.current.grass_pollen || 0;
+            const maxPollen = Math.max(birch, grass);
+            let pollenTxt = "Pollen: Låg";
+            if (maxPollen > 50) pollenTxt = "Pollen: Hög";
+            else if (maxPollen > 10) pollenTxt = "Pollen: Måttlig";
 
-                return `
-                    <div class="event-card ${start.toDateString() === todayStr ? 'today' : ''}">
-                        <div class="ev-date-col">
-                            <div class="ev-date">${dateString}</div>
-                            <div class="ev-time">${timeText}</div>
-                        </div>
-                        <div class="ev-title-col">
-                            <div class="ev-title-text" style="font-size: ${fSize};">${e.summary}</div>
-                        </div>
-                    </div>
-                `;
-            }).join('');
-        } catch (e) { console.error('Kalenderfel:', e); }
+            const uvEl = document.getElementById('out-uv');
+            if (uvEl) {
+                uvEl.innerText = `${uv.toFixed(1)} (${uvLabel})`;
+                uvEl.style.color = uvColor;
+                document.getElementById('out-uv-sub').innerText = pollenTxt;
+            }
+
+            // Vindriktning & Luftfuktighet
+            const windSpeed = Math.round(w.current.wind_speed_10m);
+            const windDeg = w.current.wind_direction_10m || 0;
+            const humidity = w.current.relative_humidity_2m;
+            const windDirs = ['N', 'NO', 'O', 'SO', 'S', 'SV', 'V', 'NV'];
+            const dirName = windDirs[Math.round(windDeg / 45) % 8];
+
+            const windEl = document.getElementById('out-wind');
+            if (windEl) {
+                windEl.innerText = `${windSpeed} m/s ${dirName}`;
+                document.getElementById('out-humidity').innerText = `Luftfuktighet: ${humidity}%`;
+                const compass = document.getElementById('wind-compass');
+                if (compass) compass.style.transform = `rotate(${(windDeg + 180) % 360}deg)`;
+            }
+
+            // Soluppgång & Solnedgång
+            const sunrise = w.daily.sunrise[0].split('T')[1].slice(0, 5);
+            const sunset = w.daily.sunset[0].split('T')[1].slice(0, 5);
+            const sunEl = document.getElementById('out-sun');
+            if (sunEl) {
+                sunEl.innerText = `${sunrise} – ${sunset}`;
+                document.getElementById('out-sun-sub').innerText = `Uppgång / Nedgång`;
+            }
+
+            // Uppdatera nattlägets sidfot-text så den inte står kvar på "Laddar kalender..."
+            const nmCal = document.getElementById('nm-calendar');
+            if (nmCal) {
+                nmCal.innerText = `Luftkvalitet: ${aqiLabel} (AQI ${aqi}) · Sol: ${sunrise}–${sunset}`;
+            }
+
+            lucide.createIcons();
+        } catch (e) { console.error('Utomhusfel:', e); }
     }
 
     function getWeatherSwedishDesc(code) { 
